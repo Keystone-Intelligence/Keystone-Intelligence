@@ -67,18 +67,10 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "What is business process automation?",
+      "name": "What is business process automation in simple terms?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Business process automation is the use of technology to handle repeatable, rule-based tasks that currently require human effort. Instead of a person moving data between systems, filling in the same forms, or reconciling the same records every month, software does it in the background. It does not replace your existing systems, it connects them so the manual step in the middle disappears."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What are some examples of business process automation?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Live Irish examples include reconciling invoices between Salesforce and Xero, generating statutory Legal Aid forms (LA1, LA10, CLA11, CF1) from existing case data, converting work-in-progress timesheet data into draft invoices, and coordinating billing, missed collections and route changes across a 30-vehicle waste fleet."
+        "text": "It is using software to run the repetitive, rules-based work your team currently does by hand, moving data between systems, generating documents, reconciling records. The work still happens. A person just stops being the one doing it."
       }
     },
     {
@@ -86,23 +78,31 @@
       "name": "What are the challenges of business process automation?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The main challenge is picking the wrong process. Automating work that is highly variable, poorly defined, or rarely done adds fragility without saving time. Rule-based automation also breaks when input formats change, so processes with unstable inputs need a reasoning layer rather than fixed rules. The fix is to start with one clearly defined, high-frequency process and prove the payback before expanding."
+        "text": "The most common failure is picking the wrong process. Automating something variable or poorly defined creates a fragile system that breaks the first time an input changes, and then costs more to maintain than it saved. The second failure is scope: trying to automate an entire department at once instead of one clearly defined process with a provable payback. Start narrow, prove it, then expand."
       }
     },
     {
       "@type": "Question",
-      "name": "How much does business process automation cost in Ireland?",
+      "name": "Does business process automation mean replacing staff?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A single business process automation build at Keystone Intelligence is a fixed price between €1,000 and €20,000, depending on complexity. A €1,000 Discovery Report maps the exact scope and price before you commit. Across Keystone's builds the average is a 3× annual saving against implementation cost, with payback inside six months."
+        "text": "Not in any of the builds described above. In each case the recovered time went back into work that only a person can do, client advisory work in the legal practice, review and exception handling in the finance team. What gets removed is the typing, not the role."
       }
     },
     {
       "@type": "Question",
-      "name": "What is the difference between business process automation and AI automation?",
+      "name": "Do I need to replace my current systems first?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Traditional business process automation follows fixed rules and works well when inputs stay consistent, generating a statutory form from database fields, for example. AI-powered automation adds a reasoning layer that interprets unstructured inputs like emails and documents, classifies by context, and adapts when conditions change. Both are valid. The right starting point is the simplest system that solves the problem."
+        "text": "No. Every example on this page automates work between systems the business already ran, Salesforce, Xero, a practice management system, a timesheet tool. Automation connects what you have. Replacing core systems is a much larger, much riskier project and it is rarely necessary to get the first result."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does a business process automation build take?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Around four weeks from kickoff to a system running on your own data. The first build takes longest because it establishes the data layer and the integrations. Anything you add afterwards is faster and cheaper, because that foundation already exists."
       }
     }
   ]
@@ -206,7 +206,7 @@
 </div>
 <div class="ex-card">
 <span class="ex-card__tag">Example 4 · Field Operations</span>
-<h3>Operations coordination across a 30-vehicle fleet</h3>
+<h3>Operations coordination across a waste fleet</h3>
 <p>A regional waste operation running thirty vehicles was coordinating billing, missed collections, customer queries, route changes and month-end reconciliation manually, across several people and several systems. Nine specialist AI agents now handle each of those functions. Work that took days runs in hours.</p>
 <div class="ex-split">
 <div><span class="lab">Before</span><p>Manual coordination across multiple people and platforms</p></div>
@@ -216,11 +216,11 @@
 </div>
 <p>The point of the four together is that business process automation is not one thing. It applies to finance, to professional services, to billing, and to operations. The pattern is identical every time: a process that was done by hand is now done automatically, and the result is specific enough to measure. Every one of these is documented in more detail on the <a href="/industries">case studies</a> page.</p>
 <h2 id="cost">What business process automation costs and what it pays back</h2>
-<p>A single business process automation build sits between <strong>€1,000 and €20,000</strong>, fixed price, agreed in writing before any work starts. Where it lands inside that band depends on how many systems have to be connected and how clean the data is.</p>
+<p>A single business process automation build sits between <strong>€5,000 and €20,000</strong>, fixed price, agreed in writing before any work starts. Where it lands inside that band depends on how many systems have to be connected and how clean the data is.</p>
 <p>The payback calculation is simple arithmetic: take the cost of running the process manually for a year, and compare it to the build cost. The invoice reconciliation example above recovers four days of senior accounting time a month. At a senior accountant day rate of around €350, that is €1,400 a month, or €16,800 a year, against a mid-band build. Across Keystone's builds the average is a <strong>3× annual saving against implementation cost, with payback inside six months</strong>.</p>
 <p>If the numbers do not work, the build does not happen. That is what the €1,000 <a href="/pricing">Discovery Report</a> is for, it maps the process, prices the build exactly, and tells you the payback before you commit to anything. There is a fuller breakdown in <a href="/blog/ai-cost-and-roi-ireland">what AI actually costs for an Irish business</a>.</p>
 <div class="outcome-row">
-<div class="outcome-box"><span class="num">€1K–€20K</span><span class="label">Fixed-price build band for a single BPA system</span></div>
+<div class="outcome-box"><span class="num">€5K–€20K</span><span class="label">Fixed-price build band for a single BPA system</span></div>
 <div class="outcome-box"><span class="num">3×</span><span class="label">Average annual saving against implementation cost</span></div>
 <div class="outcome-box"><span class="num">6 mths</span><span class="label">Typical payback horizon across builds</span></div>
 </div>
