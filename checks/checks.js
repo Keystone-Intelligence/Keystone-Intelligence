@@ -8,11 +8,13 @@ const WEEKS = 46;
 const FTE_HOURS = 1725;
 
 function trimDec(s) { return s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s; }
-const eur = n => '€' + Math.round(n || 0).toLocaleString('en-IE');
+const CUR = { s: '€' };
+function setCurrency(c) { CUR.s = c === 'usd' ? '$' : '€'; }
+const eur = n => CUR.s + Math.round(n || 0).toLocaleString('en-IE');
 function eurShort(n) {
   n = n || 0; const v = Math.abs(n);
-  if (v >= 1e6) return '€' + trimDec((n / 1e6).toFixed(v >= 1e7 ? 1 : 2)) + 'm';
-  if (v >= 1e4) return '€' + Math.round(n / 1e3).toLocaleString('en-IE') + 'k';
+  if (v >= 1e6) return CUR.s + trimDec((n / 1e6).toFixed(v >= 1e7 ? 1 : 2)) + 'm';
+  if (v >= 1e4) return CUR.s + Math.round(n / 1e3).toLocaleString('en-IE') + 'k';
   return eur(n);
 }
 const num = n => Math.round(n || 0).toLocaleString('en-IE');
@@ -104,10 +106,10 @@ const CODN = {
       insight: a => { const c = codnCalc(a); return `That’s ${num(c.hours)} hours a year across the team, or ${one(c.fte)} full-time roles doing nothing but repetitive work.`; },
     },
     {
-      id: 'hourlyCost', type: 'slider', label: 'Cost per hour', min: 15, max: 120, step: 1, def: 32, fmt: v => `€${v} an hour`,
+      id: 'hourlyCost', type: 'slider', label: 'Cost per hour', min: 15, max: 120, step: 1, def: 32, fmt: v => `${CUR.s}${v} an hour`,
       title: 'What does an hour of their time cost you?',
       help: 'Include salary, employer PRSI or National Insurance, pension and overheads. If unsure, annual salary divided by 1,500 is a fair starting point.',
-      insight: a => `At €${a.hourlyCost} an hour, that repetitive time costs ${eur(codnCalc(a).labour)} a year. You’re paying for it whether or not anyone measures it.`,
+      insight: a => `At ${CUR.s}${a.hourlyCost} an hour, that repetitive time costs ${eur(codnCalc(a).labour)} a year. You’re paying for it whether or not anyone measures it.`,
     },
     {
       id: 'tasks', type: 'multi', label: 'Weekly repetitive tasks', options: TASKS,
@@ -265,7 +267,7 @@ const PL = {
   live(a, has) {
     const c = plCalc(a); const rows = [];
     if (has('turnoverIdx')) rows.push({ l: 'Turnover', v: eurShort(c.t) }, { l: 'Worth of 1%', v: eurShort(c.t * 0.01) });
-    c.areas.forEach(x => { if (has(x.key) && x.answered) rows.push({ l: x.label, v: x.value ? eur(x.value) : '€0' }); });
+    c.areas.forEach(x => { if (has(x.key) && x.answered) rows.push({ l: x.label, v: x.value ? eur(x.value) : CUR.s + '0' }); });
     if (c.areas.some(x => x.answered)) rows.push({ l: 'Profit at risk a year', v: eur(c.total), strong: true });
     return rows;
   },
@@ -516,7 +518,7 @@ const AI = {
       id: 'reportHours', type: 'slider', label: 'Leadership hours on figures', min: 0, max: 20, step: 1, def: 4, fmt: v => `${v} hrs a week`,
       title: 'How many hours a week do you and your managers spend pulling figures together?',
       help: 'Exporting, copying into spreadsheets, checking, chasing numbers from others.',
-      insight: a => `That’s about ${eur(a.reportHours * WEEKS * 75)} a year of senior time, assuming €75 an hour, spent assembling information instead of acting on it.`,
+      insight: a => `That’s about ${eur(a.reportHours * WEEKS * 75)} a year of senior time, assuming ${CUR.s}75 an hour, spent assembling information instead of acting on it.`,
     },
     frustrationQ,
   ],
@@ -555,7 +557,7 @@ const AI = {
           : `${fn}, you scored ${c.score}/100. Your systems, processes and data are in good enough shape to build on now. The question isn’t whether AI could help, it’s which system pays back first${prNames.length ? `, and you’ve pointed to ${prNames.join(' and ')}` : ''}.`,
       assumptions: [
         'Systems, process, data and adoption are each scored out of 25 from your answers.',
-        'Senior time is costed at an assumed €75 an hour over 46 working weeks.',
+        'Senior time is costed at an assumed ' + CUR.s + '75 an hour over 46 working weeks.',
         'The score shows readiness, not the value AI would add. A low score is a starting point, not a verdict on the business.',
       ],
     };
@@ -590,7 +592,7 @@ function answerText(q, a) {
 }
 
 
-const Logic = { WEEKS, FTE_HOURS, eur, eurShort, num, one, clamp, firstName, INDUSTRIES, SENIORITY, ASSESSMENTS, visibleQs, defaultsFor, canProceed, answerText, codnCalc, plCalc, gwhCalc, aiCalc };
+const Logic = { setCurrency, WEEKS, FTE_HOURS, eur, eurShort, num, one, clamp, firstName, INDUSTRIES, SENIORITY, ASSESSMENTS, visibleQs, defaultsFor, canProceed, answerText, codnCalc, plCalc, gwhCalc, aiCalc };
 if (typeof module !== 'undefined') module.exports = Logic;
 
 
@@ -603,16 +605,22 @@ return Logic;})();
    one check on its own page instead of switching views with # links.
    The page content around the quiz (hero, case study, method notes,
    FAQs) is in the HTML. Only the quiz itself is drawn here.
+
+   Results: the headline figure is free. The full breakdown needs an
+   email address; both that and the next-step form go to the lead
+   handler (/api/checks), which works out the lead rating and sales
+   notes on the server. None of that is in this file.
    ============================================================ */
 (function () {
 'use strict';
 const root = document.querySelector('[data-check]');
 if (!root) return;
 
-const { eur, num, clamp, firstName, INDUSTRIES, SENIORITY, ASSESSMENTS, visibleQs, defaultsFor, canProceed } = Logic;
+const { eur, num, clamp, firstName, INDUSTRIES, SENIORITY, ASSESSMENTS, visibleQs, defaultsFor, canProceed, setCurrency } = Logic;
 
 const BOOKING_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ2yqdb3J1_LOqD5bve9cEdAUF0GLc9D4q65PTZPRS6LhqPWHWSP9twoDRWz-SM-dzJF-It0tWjp';
-const CONTACT_EMAIL = 'info@keystoneintelligencegroup.com';
+const API_URL = '/api/checks';
+const PRIVACY_URL = '/privacy#business-checks';
 const HUB_URL = root.getAttribute('data-hub') || '/checks';
 
 /* per-check page settings (filled in by the build from the page data) */
@@ -649,24 +657,18 @@ if (!page || !def) return;
 /* ---------- GA4 ----------
    gtag only exists once a visitor has accepted analytics cookies
    (consent.js), so nothing is sent before that. Never send names,
-   emails, business names or the free-text answer. */
+   emails, business names or the free-text answer.
+   booking_click is sent site-wide by nav.js, with quiz_name on these pages. */
 function track(name, params) {
   try { if (window.__kigGa && typeof window.gtag === 'function') window.gtag('event', name, Object.assign({ quiz_name: page.quiz }, params || {})); } catch (e) {}
 }
-document.addEventListener('click', e => {
-  const book = e.target.closest('a[href^="https://calendar.google.com/"]');
-  if (book) track('booking_click');
-  if (e.target.closest('[data-results-email]')) track('results_email_click');
-});
 
 /* ---------- helpers ---------- */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const $ = (sel, el = document) => el.querySelector(sel);
 const reduce = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scrollTo = (el, block) => el && el.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: block || 'start' });
-function mailto(subject, body) {
-  return 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-}
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /* in-page links in the hero ("Start the three-minute check", "See what we built") */
 document.querySelectorAll('[data-scroll]').forEach(a => a.addEventListener('click', e => {
@@ -674,17 +676,56 @@ document.querySelectorAll('[data-scroll]').forEach(a => a.addEventListener('clic
   if (t) { e.preventDefault(); scrollTo(t); }
 }));
 
-let state = { step: -1, a: defaultsFor(def), touched: new Set(), q: { name: '', company: '', seniority: '', timing: '' } };
+/* ---------- currency: ?cur=usd or a time zone in the Americas means dollars ---------- */
+function defaultCurrency() {
+  const q = new URLSearchParams(location.search).get('cur');
+  if (q === 'usd' || q === 'eur') return q;
+  try { if (/^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '')) return 'usd'; } catch (e) {}
+  return 'eur';
+}
+
+/* ---------- UTMs: from this URL, or kept from the landing page by nav.js ---------- */
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+function utms() {
+  const q = new URLSearchParams(location.search), here = {};
+  UTM_KEYS.forEach(k => { const v = q.get(k); if (v) here[k] = v.slice(0, 100); });
+  if (Object.keys(here).length) return here;
+  try { const saved = JSON.parse(sessionStorage.getItem('kig_utm') || '{}'); const out = {}; UTM_KEYS.forEach(k => { if (saved[k]) out[k] = String(saved[k]).slice(0, 100); }); return out; } catch (e) { return {}; }
+}
+
+/* a plain reference so the two submissions (and any reply) can be matched up;
+   it carries no score or route */
+const newRef = () => 'KIG-' + Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0');
+
+let state = {
+  step: -1, a: defaultsFor(def), touched: new Set(), cur: defaultCurrency(), ref: newRef(),
+  email: '', unlocked: false, emailed: false,
+  q: { name: '', company: '', seniority: '', timing: '' },
+};
+setCurrency(state.cur);
 const app = $('#ck-app');
+
+async function post(payload) {
+  const ctrl = 'AbortController' in window ? new AbortController() : null;
+  const timer = ctrl && setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl && ctrl.signal });
+    const body = await r.json().catch(() => ({}));
+    return Object.assign({ ok: r.ok }, body);
+  } catch (e) { return { ok: false }; } finally { if (timer) clearTimeout(timer); }
+}
+const basePayload = () => ({ check: def.id, answers: state.a, currency: state.cur, utm: utms(), ref: state.ref, email: state.email, website: ($('#ck-hp') || {}).value || '' });
 
 /* ---------- quiz ---------- */
 function renderApp() {
   if (state.step === -1) {
     app.innerHTML = `<div class="ck-start">
       <button class="ck-btn" id="ck-begin" type="button">Begin the check</button>
-      <p>About ${def.minutes} minutes. Your figures update as you answer. No email needed to see your results.</p>
+      <div class="ck-cur" role="group" aria-label="Currency">${[['eur', '€ Euro'], ['usd', '$ Dollar']].map(([v, l]) => `<button type="button" data-cur="${v}" aria-pressed="${state.cur === v}">${l}</button>`).join('')}</div>
+      <p>About ${def.minutes} minutes. Your figures update as you answer. Add your email at the end for the full breakdown.</p>
     </div>`;
     $('#ck-begin').onclick = () => { track('quiz_start'); state.step = 0; renderApp(); scrollTo(app); };
+    app.querySelectorAll('[data-cur]').forEach(b => b.onclick = () => { state.cur = b.dataset.cur; setCurrency(state.cur); renderApp(); });
     return;
   }
   const qs = visibleQs(def, state.a);
@@ -789,13 +830,11 @@ const TIMING = [
   { v: 'looking', label: 'I’m just looking' },
 ];
 
+/* the headline figure is free; everything else waits for an email address */
 function renderResults() {
-  const a = state.a;
-  const res = def.compute(a, { name: state.q.name || 'there' });
+  const res = def.compute(state.a, { name: state.q.name || 'there' });
   state.res = res;
   track('quiz_complete', res.score ? { result_band: res.score.band } : {});
-  const ch = res.chart; const max = ch.max || Math.max(1, ...ch.items.map(i => i.value));
-  const topVal = Math.max(...ch.items.map(i => i.value));
   const ring = res.score ? (() => { const r = 54, c = 2 * Math.PI * r, v = res.score.v; return `
     <div class="ck-ring"><svg width="120" height="120" viewBox="0 0 132 132" aria-hidden="true">
       <circle cx="66" cy="66" r="${r}" fill="none" stroke="var(--rule)" stroke-width="8"/>
@@ -808,6 +847,45 @@ function renderResults() {
       <div><div class="ck-res-num" id="ck-hn">${esc(res.headline.fmt(res.headline.n))}</div><p class="ck-res-label">${esc(res.headline.label)}</p></div>
       ${ring}
     </div>
+    <div id="ck-more"></div>
+  </div>`;
+  countUp($('#ck-hn'), res.headline.n, res.headline.fmt);
+  $('#ck-results').focus({ preventScroll: true });
+  scrollTo($('#ck-results'));
+  if (state.unlocked) renderBreakdown(); else renderGate();
+}
+
+function renderGate() {
+  $('#ck-more').innerHTML = `<form class="ck-gate" id="ck-gate" novalidate>
+    <h3>Get the full breakdown</h3>
+    <p>The rest of your figures, what we’d look at first and where you could start. We’ll show it here and email you a copy.</p>
+    <div class="ck-gate-row">
+      <label><span class="ck-field-label">Your email</span><input type="email" id="ck-em" name="email" autocomplete="email" inputmode="email" required value="${esc(state.email)}"></label>
+      <button class="ck-btn" type="submit" id="ck-gate-go">Show my full breakdown</button>
+    </div>
+    <input type="text" id="ck-hp" name="website" class="ck-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="ck-consent">We’ll email your result and may follow up once about it. <a href="${PRIVACY_URL}">How we use your details</a></p>
+    <p class="ck-msg" id="ck-gate-msg" role="alert"></p>
+  </form>`;
+  $('#ck-gate').onsubmit = async e => {
+    e.preventDefault();
+    const email = $('#ck-em').value.trim();
+    if (!EMAIL_RE.test(email) || email.length > 254) { $('#ck-gate-msg').textContent = 'Please enter a valid email address.'; $('#ck-em').focus(); return; }
+    state.email = email;
+    track('email_submitted');
+    const go = $('#ck-gate-go'); go.disabled = true; go.textContent = 'Sending…';
+    const r = await post(Object.assign(basePayload(), { type: 'result' }));
+    state.unlocked = true; state.emailed = !!(r.ok && r.emailed);
+    renderBreakdown();
+  };
+}
+
+function renderBreakdown() {
+  const res = state.res;
+  const ch = res.chart; const max = ch.max || Math.max(1, ...ch.items.map(i => i.value));
+  const topVal = Math.max(...ch.items.map(i => i.value));
+  $('#ck-more').innerHTML = `
+    <p class="ck-sent">${state.emailed ? `We’ve emailed a copy to <b>${esc(state.email)}</b>.` : 'We couldn’t email your result just now, but your full breakdown is below.'}</p>
     <div class="ck-stats">${res.stats.map(s => `<div class="ck-stat"><b>${esc(s.v)}</b><span>${esc(s.l)}</span></div>`).join('')}</div>
     <div class="ck-res-body">
       <p class="ck-summary">${esc(res.summary.replace(/^there, (.)/, (m, c) => c.toUpperCase()))}</p>
@@ -824,19 +902,15 @@ function renderResults() {
       <h3>Want us to look at this with you?</h3>
       <p>Three quick questions so we know whether a call would be worth your time. If it isn’t, we’ll tell you.</p>
       <div class="ck-next-grid">
-        <label><span class="ck-field-label">Your name</span><input type="text" id="ck-nm" autocomplete="name" value="${esc(state.q.name)}"></label>
-        <label><span class="ck-field-label">Business name</span><input type="text" id="ck-co" autocomplete="organization" value="${esc(state.q.company)}"></label>
+        <label><span class="ck-field-label">Your name</span><input type="text" id="ck-nm" autocomplete="name" maxlength="100" value="${esc(state.q.name)}"></label>
+        <label><span class="ck-field-label">Business name</span><input type="text" id="ck-co" autocomplete="organization" maxlength="150" value="${esc(state.q.company)}"></label>
       </div>
       <div class="ck-field"><span class="ck-field-label">Your role</span><div class="ck-chips" id="ck-sen">${SENIORITY.map(s => `<button class="ck-chip" type="button" aria-pressed="${state.q.seniority === s.v}" data-v="${s.v}">${esc(s.label)}</button>`).join('')}</div></div>
       <div class="ck-field"><span class="ck-field-label">When would you want to act on this?</span><div class="ck-chips" id="ck-tim">${TIMING.map(s => `<button class="ck-chip" type="button" aria-pressed="${state.q.timing === s.v}" data-v="${s.v}">${esc(s.label)}</button>`).join('')}</div></div>
       <div class="ck-nav" style="justify-content:flex-start"><button class="ck-btn" id="ck-go" type="button" disabled>Show my next step</button></div>
       <div id="ck-route"></div>
     </div>
-    <p style="margin-top:28px"><button class="ck-textlink" id="ck-again" type="button">Start again</button> &nbsp; <a class="ck-textlink" href="${esc(HUB_URL)}">Try another check</a></p>
-  </div>`;
-  countUp($('#ck-hn'), res.headline.n, res.headline.fmt);
-  $('#ck-results').focus({ preventScroll: true });
-  scrollTo($('#ck-results'));
+    <p style="margin-top:28px"><button class="ck-textlink" id="ck-again" type="button">Start again</button> &nbsp; <a class="ck-textlink" href="${esc(HUB_URL)}">Try another check</a></p>`;
   const check = () => { $('#ck-go').disabled = !(state.q.seniority && state.q.timing); };
   $('#ck-nm').oninput = e => { state.q.name = e.target.value; };
   $('#ck-co').oninput = e => { state.q.company = e.target.value; };
@@ -844,13 +918,14 @@ function renderResults() {
     document.querySelectorAll(sel + ' .ck-chip').forEach(c => c.onclick = () => { state.q[key] = c.dataset.v; document.querySelectorAll(sel + ' .ck-chip').forEach(x => x.setAttribute('aria-pressed', x === c)); check(); });
   });
   check();
-  $('#ck-go').onclick = renderRoute;
-  $('#ck-again').onclick = () => { state.step = 0; state.a = defaultsFor(def); state.touched = new Set(); renderApp(); };
+  $('#ck-go').onclick = submitNextStep;
+  $('#ck-again').onclick = () => { state.step = 0; state.a = defaultsFor(def); state.touched = new Set(); state.unlocked = false; state.emailed = false; state.ref = newRef(); renderApp(); };
 }
 
 /* ---------- next step ----------
    Route A, B or C, worked out from role, timing and size exactly as in
-   Sam's file. The lead score, tiers and sales notes are not in this page. */
+   Sam's file. The handler works out the same route, plus the lead rating
+   and sales notes, which stay on the server. */
 function route() {
   const { a, res, q } = state;
   const decider = ['owner', 'md', 'fin', 'ops'].includes(q.seniority);
@@ -861,54 +936,31 @@ function route() {
   if (q.timing === 'looking' || aiNotYet || !fit) return 'C';
   return 'B';
 }
-/* a plain reference so an emailed result can be matched up; it carries no score or route */
-const newRef = () => 'KIG-' + Math.random().toString(36).slice(2, 6).toUpperCase();
 
-function resultsEmail(kind, ref) {
-  const { a, res, q } = state;
-  const lines = [
-    'Hi Keystone,', '',
-    kind === 'book' ? 'I’ve done the ' + def.name + ' check and I’d like to book a 30-minute call.' : 'I’ve done the ' + def.name + ' check. Could you send me a short note on where you’d start?',
-    '',
-    'Name: ' + (q.name || '[your name]'),
-    'Business: ' + (q.company || '[business name]'),
-    'Role: ' + ((SENIORITY.find(s => s.v === q.seniority) || {}).label || ''),
-    'Sector: ' + (a.industry || '') + ', ' + num(a.employees) + ' people',
-    'Timing: ' + ((TIMING.find(t => t.v === q.timing) || {}).label || ''),
-    '',
-    'My results:',
-    '- ' + res.headline.label + ': ' + res.headline.fmt(res.headline.n),
-    ...res.stats.map(s => '- ' + s.l + ': ' + s.v),
-    ...(a.frustration && a.frustration.trim() ? ['', 'Biggest frustration: ' + a.frustration.trim()] : []),
-    '', 'Ref ' + ref,
-  ];
-  const subject = (kind === 'book' ? 'Book a call: ' : 'My results: ') + def.name + ' (Ref ' + ref + ')';
-  return { subject, body: lines.join('\n') };
-}
-
-function renderRoute() {
-  const r = route(), ref = newRef();
+async function submitNextStep() {
+  const go = $('#ck-go'); go.disabled = true; go.textContent = 'Sending…';
+  const r = route();
   track('next_step_submit', { route: r });
+  const resp = await post(Object.assign(basePayload(), { type: 'next_step', name: state.q.name.trim(), company: state.q.company.trim(), seniority: state.q.seniority, timing: state.q.timing }));
+  go.textContent = 'Show my next step'; go.disabled = false;
   const fn = state.q.name ? firstName(state.q.name) + ', a' : 'A';
-  const note = resultsEmail('note', ref);
   const bookA = `<a class="ck-btn" href="${esc(BOOKING_URL)}" target="_blank" rel="noopener">Book a call</a>`;
-  const noteA = (cls, label) => `<a class="${cls}" href="${esc(mailto(note.subject, note.body))}" data-results-email>${label}</a>`;
   let html;
   if (r === 'A') {
     html = `<h4>${esc(fn)} call makes sense.</h4>
       <p>Your figures show something worth fixing, and you’re in a position to act on it. Book 30 minutes and we’ll go through your results and tell you which process we’d start with, and whether it’s worth doing at all.</p>
-      <div class="ck-acts">${bookA}${noteA('ck-textlink', 'Send us your results first')}</div>`;
+      <div class="ck-acts">${bookA}</div>`;
   } else if (r === 'B') {
     html = `<h4>Worth a conversation when you’re ready.</h4>
-      <p>Send us your results and we’ll reply with a short note on where we’d start, written for your business. No call unless you ask for one.</p>
-      <div class="ck-acts">${noteA('ck-btn', 'Email us your results')}<a class="ck-textlink" href="${esc(BOOKING_URL)}" target="_blank" rel="noopener">Or book a call now</a></div>`;
+      <p>${resp.ok ? 'Thanks, we have your details. We’ll reply with a short note on where we’d start, written for your business. No call unless you ask for one.' : 'We couldn’t send your details just now. Reply to the email with your results, or book a call when it suits you.'}</p>
+      <div class="ck-acts"><a class="ck-textlink" href="${esc(BOOKING_URL)}" target="_blank" rel="noopener">Or book a call now</a></div>`;
   } else {
     const aiNotYet = def.id === 'ai' && state.res.score && state.res.score.v < 40;
     html = `<h4>Start here.</h4>
-      <p>${aiNotYet ? 'Your first step is getting your main process onto one page and your key figures in one place. Read how we did that in our own business. It’s the same first step we’d take with you.' : 'Take your results with you and read how ' + esc(page.who) + ' tackled the same problem. When the timing’s right, send us your results and we’ll pick it up from there.'}</p>
-      <div class="ck-acts"><a class="ck-btn" href="${esc(page.caseLink)}">Read the full case study</a>${noteA('ck-textlink', 'Email us your results')}</div>`;
+      <p>${aiNotYet ? 'Your first step is getting your main process onto one page and your key figures in one place. Read how we did that in our own business. It’s the same first step we’d take with you.' : 'Read how ' + esc(page.who) + ' tackled the same problem. When the timing’s right, reply to the email with your results and we’ll pick it up from there.'}</p>
+      <div class="ck-acts"><a class="ck-btn" href="${esc(page.caseLink)}">Read the full case study</a></div>`;
   }
-  $('#ck-route').innerHTML = `<div class="ck-route">${html}<p class="ck-ref">Your reference: ${esc(ref)}. Your answers stay on this page unless you choose to send them.</p></div>`;
+  $('#ck-route').innerHTML = `<div class="ck-route">${html}<p class="ck-ref">Your reference: ${esc(state.ref)}.</p></div>`;
   scrollTo($('#ck-route'), 'nearest');
 }
 
