@@ -38,3 +38,35 @@
     });
   });
 })();
+
+/* GA4 booking_click, on every page.
+   Fires on any link to the booking calendar: header, hero, CTA band, footer,
+   service pages and the business check results. gtag only exists once a
+   visitor has accepted analytics cookies (consent.js), so nothing is sent
+   before that; checking at click time also covers visitors who accept part
+   way through a visit. Same event name and parameters as the old keystone.js,
+   so the GA4 reports carry on. */
+(function () {
+  'use strict';
+  var BOOKING = 'calendar.google.com/calendar/appointments/schedules/';
+  function where(a) {
+    if (a.closest('.site-header')) return 'navigation';
+    if (a.closest('.site-footer')) return 'footer';
+    if (a.closest('.cta')) return 'cta_band';
+    if (a.closest('#ck-app')) return 'check_results';
+    if (a.closest('.svc-hero, .hero, .ck-hero, .lc-hero')) return 'hero';
+    return 'other';
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="' + BOOKING + '"]');
+    if (!a || !window.__kigGa || typeof window.gtag !== 'function') return;
+    var params = {
+      event_category: 'Lead Generation',
+      event_label: (a.innerText || a.textContent || '').trim() || 'Book a call',
+      cta_location: where(a)
+    };
+    var check = document.querySelector('[data-quiz-name]');
+    if (check) params.quiz_name = check.getAttribute('data-quiz-name');
+    try { window.gtag('event', 'booking_click', params); } catch (err) {}
+  });
+})();

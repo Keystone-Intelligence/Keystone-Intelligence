@@ -67,42 +67,42 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "How much does AI cost for an Irish business?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "At Keystone Intelligence there are three costs. A free 30-minute Discovery Call, a €1,000 Discovery Report that maps and prices the build exactly, and the build itself at a fixed price between €1,000 and €20,000 depending on complexity. Running costs afterwards are usage-based hosting and model processing, typically a small fraction of the build cost. There are no licence fees and no monthly retainers."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What is a realistic payback period for an AI build in Ireland?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Between three and twelve months across Keystone's live builds. An email triage agent returning eight hours a week to a founder paid back inside three months. A legal call-actions system recovering nine hours of fee-earner time a month paid back inside six. An invoice reconciliation system recovering four days of senior accounting time a month paid back inside twelve."
-      }
-    },
-    {
-      "@type": "Question",
       "name": "Is AI worth it for a small Irish business?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "It is worth it when a specific manual process costs more per year than the build costs once. That is an arithmetic question, not a belief. Work out the annual cost of the process in hours and salary, compare it to a fixed build price between €1,000 and €20,000, and the answer is either obvious or it is no. If the numbers do not work, the build should not happen."
+        "text": "It is worth it when a specific manual process costs more per year than the build costs once. That is arithmetic, not belief. Take the hours, multiply by a realistic loaded rate, annualise it, and compare to a fixed price between €5,000 and €20,000. If the first number is not comfortably bigger, the answer is no, and a decent consultancy will tell you so."
       }
     },
     {
       "@type": "Question",
-      "name": "Are there grants available for AI adoption in Ireland?",
+      "name": "Is there an AI cost calculator for Irish businesses?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. The Local Enterprise Office Grow Digital Voucher offers matched funding of up to 50% of eligible spend, capped at €5,000, for businesses with up to 50 staff. Enterprise Ireland's Innovation Voucher is worth €5,000 to €10,000 for work with third-level research partners, and its Digital Process Innovation grant co-funds larger process projects. Skillnet Ireland part-funds staff training alongside the build."
+        "text": "You do not need one. Three inputs give you the answer: hours the process consumes per month, the loaded hourly cost of whoever does it, and the build price. Multiply the first two, multiply by twelve, and divide the build price by the monthly saving to get the payback in months. The Discovery Report does this properly against your real numbers rather than estimates."
       }
     },
     {
       "@type": "Question",
-      "name": "Why does the second AI build cost less than the first?",
+      "name": "What are the ongoing costs after the build?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The first build pays for the infrastructure, the data layer, the integrations, the authentication and the platform. Every build after that connects to infrastructure that already exists. In practice a second build costs roughly half the first, and a third roughly half the second. Building incrementally over three years produces more capability for less money than commissioning one large project up front."
+        "text": "Cloud hosting and model processing, charged on usage. For a typical operational system this is a small fraction of the build cost."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if the build costs more than quoted?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It does not. The price is fixed in writing before work begins, which is the entire purpose of doing the Discovery Report first. Scope changes you request mid-build get priced separately and agreed before they start."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How quickly will I see a return?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Across live builds, between three and twelve months depending on how much time the manual process consumed. The system goes live in around four weeks, so the saving starts accruing well before the payback point is reached."
       }
     }
   ]
@@ -149,7 +149,7 @@
 <p>The Central Statistics Office puts AI use across all Irish enterprises at 20.2%, but that headline hides the real story: 57.7% of large enterprises use it, against 28.6% of medium firms and just 17.2% of small ones. The gap is not curiosity. It is budget certainty.</p>
 <p>So this piece does not reassure. It gives numbers, what the components cost, what three live builds recovered, and how to run the payback arithmetic on your own process before you talk to anyone.</p>
 <h2 id="paying-for">What you are actually paying for</h2>
-<p>Most Irish business owners do not know what they are buying when they commission an AI build, and that is largely the industry's fault. Conventional providers bundle the development into a recurring licence, add a mandatory monthly retainer, and let maintenance charges surface at month six. There are three components and they should be visible separately.</p>
+<p>Most Irish business owners do not know what they are buying when they commission an AI build, and that is largely the industry's fault. There are three components and they should be visible separately.</p>
 <div class="cost-stack">
 <div class="cost-item">
 <div>
@@ -163,12 +163,12 @@
 <h4>2. The build</h4>
 <p>System engineering, integration with the tools you already run, testing, and onboarding your team. Fixed price, agreed in writing before work starts. Where it lands inside the band depends on complexity, not on how many hours it happens to take.</p>
 </div>
-<div class="price">€1,000–€20,000<small>Fixed</small></div>
+<div class="price">€5,000–€20,000<small>Fixed</small></div>
 </div>
 <div class="cost-item">
 <div>
 <h4>3. Running costs</h4>
-<p>Cloud hosting and model processing. Because foundation models charge by token usage, this stays low, a small fraction of the build cost for a typical operational system. No licence fee, no retainer, no surprise at month six.</p>
+<p>Cloud hosting and model processing. Because foundation models charge by token usage, this stays low, a small fraction of the build cost for a typical operational system.</p>
 </div>
 <div class="price">Usage-based<small>No retainer</small></div>
 </div>
@@ -235,7 +235,7 @@
 </div>
 <p>Over three years, a business that builds incrementally ends up with substantially more capability for substantially less money than one that commissions a single large project. It also de-risks the decision: you prove the first system works before you commit to the second. That is why Keystone prices expansion work separately from the initial build rather than folding everything into one number.</p>
 <h2 id="drivers">What drives the cost up and what drives it down</h2>
-<p>The €1,000 to €20,000 band is wide because complexity genuinely varies. These are the variables that decide where a given project lands.</p>
+<p>The €5,000 to €20,000 band is wide because complexity genuinely varies. These are the variables that decide where a given project lands.</p>
 <div class="drv-grid">
 <div class="drv-col">
 <h4>Pushes cost up</h4>
@@ -266,7 +266,7 @@
 <details class="svc-faq__item">
 <summary>Is AI worth it for a small Irish business?</summary>
 <div class="svc-faq__answer">
-<p>It is worth it when a specific manual process costs more per year than the build costs once. That is arithmetic, not belief. Take the hours, multiply by a realistic loaded rate, annualise it, and compare to a fixed price between €1,000 and €20,000. If the first number is not comfortably bigger, the answer is no, and a decent consultancy will tell you so.</p>
+<p>It is worth it when a specific manual process costs more per year than the build costs once. That is arithmetic, not belief. Take the hours, multiply by a realistic loaded rate, annualise it, and compare to a fixed price between €5,000 and €20,000. If the first number is not comfortably bigger, the answer is no, and a decent consultancy will tell you so.</p>
 </div>
 </details>
 <details class="svc-faq__item">
@@ -278,7 +278,7 @@
 <details class="svc-faq__item">
 <summary>What are the ongoing costs after the build?</summary>
 <div class="svc-faq__answer">
-<p>Cloud hosting and model processing, charged on usage. For a typical operational system this is a small fraction of the build cost. There is no licence fee and no retainer, so the ongoing number stays proportional to how much the system is actually used.</p>
+<p>Cloud hosting and model processing, charged on usage. For a typical operational system this is a small fraction of the build cost.</p>
 </div>
 </details>
 <details class="svc-faq__item">
