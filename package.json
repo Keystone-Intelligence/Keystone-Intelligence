@@ -1,0 +1,9 @@
+{
+  "name": "keystone-site",
+  "private": true,
+  "description": "keystoneintelligencegroup.com: static site plus the business checks lead handler (api/checks.js)",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}
