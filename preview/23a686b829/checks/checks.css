@@ -174,6 +174,32 @@
 .ck-faq summary{cursor:pointer;font-weight:700;font-size:18px;list-style-position:outside}
 .ck-faq details p{margin-top:12px;color:var(--muted)}
 .ck-livebar{display:none}
+/* currency switch on the start screen */
+.ck-cur{display:inline-flex;border:1.5px solid var(--rule);border-radius:999px;padding:3px;gap:2px}
+.ck-cur button{border:0;background:transparent;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;color:var(--text)}
+.ck-cur button[aria-pressed="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg)}
+/* results: the yearly and three-year figures lead (Sam, 7 Dec); the score or
+   other headline sits below them */
+.ck-money{display:grid;grid-template-columns:1fr 1fr;gap:32px 56px;align-items:end;padding-bottom:36px;border-bottom:1px solid var(--rule)}
+.ck-money .ck-res-num{font-size:clamp(46px,6.2vw,92px)}
+.ck-money > div + div .ck-res-num{color:var(--accent)}
+.ck-res-second{display:flex;flex-wrap:wrap;gap:24px 56px;align-items:center;padding:28px 0;border-bottom:1px solid var(--rule)}
+.ck-res-second .ck-res-num{font-size:clamp(34px,3.6vw,48px)}
+.ck-res-second .ck-res-label{margin-top:6px}
+@media (max-width:900px){.ck-money{grid-template-columns:1fr;gap:28px}}
+/* email step */
+.ck-gate{background:var(--panel);border-radius:22px;padding:40px 48px;margin-top:32px;max-width:640px}
+.ck-gate h3{font-size:clamp(28px,3vw,36px)}
+.ck-gate > p{color:var(--muted);margin-top:10px}
+.ck-gate-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:flex-end}
+.ck-gate-row label{flex:1 1 260px}
+.ck-gate input[type=email]{width:100%;font:inherit;color:var(--text);background:var(--page);border:1.5px solid var(--rule);border-radius:12px;padding:14px 16px}
+.ck-gate input[type=email]:focus{border-color:var(--accent);outline:none}
+.ck-consent{margin-top:14px;font-size:14px;color:var(--muted)}
+.ck-msg{margin-top:12px;font-size:15px;font-weight:600;color:var(--accent)}
+.ck-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.ck-sent{margin:24px 0 0;padding:14px 18px;background:var(--panel);border-radius:12px;font-size:15px}
+@media (max-width:560px){.ck-gate{padding:28px 22px}}
 .ck-hub-item .ck-btn{pointer-events:none}
 .ck-closing{flex:999 1 520px}
 .cta .ck-closing h2{flex:none}

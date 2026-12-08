@@ -70,3 +70,16 @@
     try { window.gtag('event', 'booking_click', params); } catch (err) {}
   });
 })();
+
+/* Keep the UTM values from the landing URL for the rest of the visit, so a
+   business check can send them with the lead even when the visitor arrived on
+   another page (a LinkedIn post linking to /checks, say). Session only, cleared
+   when the tab closes; holds campaign names, nothing about the visitor. */
+(function () {
+  'use strict';
+  try {
+    var q = new URLSearchParams(location.search), keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'], o = {}, n = 0;
+    keys.forEach(function (k) { var v = q.get(k); if (v) { o[k] = v.slice(0, 100); n++; } });
+    if (n) sessionStorage.setItem('kig_utm', JSON.stringify(o));
+  } catch (e) {}
+})();
